@@ -71,7 +71,8 @@ class BaseConfig:
             # set the name and the student email domain of yours.
             "UNIVERSITY_NAME": (os.environ.get("UNIVERSITY_NAME") or "UniFlow University").strip(),
             # --- Registration rules ---
-            # Students must use a university mailbox: name@uniflow.edu or name@<sub>.uniflow.edu.
+            # University mailbox rule for admin-managed student records only.
+            # Self-registration accepts any valid email address.
             # Applicants (future students) may use any email.
             "STUDENT_EMAIL_DOMAIN": os.environ.get("STUDENT_EMAIL_DOMAIN", "uniflow.edu").strip().lower().lstrip("@"),
             # --- Email verification (6-digit code) ---

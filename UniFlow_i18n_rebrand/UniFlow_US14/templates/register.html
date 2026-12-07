@@ -6,7 +6,7 @@
     <h1>{{ _("Create your account") }}</h1>
     <p class="auth-sub">{{ _("For students and future applicants. Your documents are visible only to you.") }}</p>
 
-    <form id="register-form" novalidate data-student-domain="{{ student_domain }}">
+    <form id="register-form" novalidate>
       <fieldset class="field role-pick">
         <span>{{ _("I am") }}</span>
         <div class="seg">
@@ -19,9 +19,9 @@
         <input type="text" id="full_name" name="full_name" placeholder="{{ _('Aigerim Sadykova') }}" required maxlength="120" autocomplete="name">
       </label>
       <label class="field">
-        <span id="email-label">{{ _("University email") }}</span>
-        <input type="email" id="email" name="email" placeholder="name@stu.{{ student_domain }}" required autocomplete="email">
-        <em class="field-hint" id="email-hint">{{ _("Students sign up with their university email (…@%(student_domain)s).", student_domain=student_domain) }}</em>
+        <span id="email-label">{{ _("Email") }}</span>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+        <em class="field-hint" id="email-hint">{{ _("Students and applicants can use any personal email.") }}</em>
       </label>
       <div class="form-2">
         <label class="field">

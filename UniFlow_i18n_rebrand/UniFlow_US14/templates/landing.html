@@ -65,7 +65,7 @@
       <div class="who-card">
         <span class="q-ico">{{ icon('school', 20) }}</span>
         <h3>{{ _("Students") }}</h3>
-        <p>{{ _("Sign up with your university email (…@%(domain)s). Keep certificates, transcripts and applications in one place, and send requests to offices online.", domain=student_domain) }}</p>
+        <p>{{ _("Sign up with any personal email. Keep certificates, transcripts and applications in one place, and send requests to offices online.") }}</p>
       </div>
       <div class="who-card">
         <span class="q-ico">{{ icon('user', 20) }}</span>
@@ -96,7 +96,7 @@
 <section class="cta">
   <div class="wrap wide">
     <div class="cta-box">
-      <div><h2>{{ _("Ready to sort out your documents?") }}</h2><p>{{ _("It takes a minute to sign up with your university email.") }}</p></div>
+      <div><h2>{{ _("Ready to sort out your documents?") }}</h2><p>{{ _("It takes a minute to sign up with your email.") }}</p></div>
       {% if user %}
         <a class="btn lg on-purple" href="{{ url_for('pages.dashboard') }}">{{ _("Open my dashboard") }}</a>
       {% else %}

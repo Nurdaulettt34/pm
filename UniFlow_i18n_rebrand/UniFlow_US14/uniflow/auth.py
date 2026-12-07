@@ -1,8 +1,7 @@
 """US1: registration (with email verification), login, logout, current user.
 
 Rules:
-- students register only with a university email (@<STUDENT_EMAIL_DOMAIN> or a subdomain of it);
-- applicants (future students) may use any email;
+- students and applicants (future students) may register with any valid email;
 - every new account must confirm its email with a 6-digit code before it can log in.
 """
 import re
@@ -148,8 +147,6 @@ def validate_registration(data):
         return None, _("Please enter a valid email address.")
     if clean["role"] not in SELF_REGISTER_ROLES:
         return None, _("Role must be either student or applicant.")
-    if clean["role"] == UserRole.student.value and not is_university_email(clean["email"]):
-        return None, student_email_message()
     if len(clean["password"]) < MIN_PASSWORD:
         return None, _("Password must be at least %(num)s characters long.", num=MIN_PASSWORD)
     if len(clean["password"]) > MAX_PASSWORD:
@@ -164,7 +161,7 @@ def validate_registration(data):
 def register_page():
     if load_current_user():
         return redirect(url_for("pages.workspace"))
-    return render_template("register.html", student_domain=student_domain())
+    return render_template("register.html")
 
 
 @bp.get("/login")
@@ -314,6 +311,8 @@ def api_login():
 
     login_user(user)
     user.last_login_at = now_utc()
+    if user.onboarded_at is not None or user.role.value not in SELF_REGISTER_ROLES:
+        session["welcome_back"] = True
     db.session.commit()
     resp = jsonify({"user": user.to_dict(), "must_change_password": user.must_change_password})
     remember_language(user, resp)   # the account's language, or save the one used now

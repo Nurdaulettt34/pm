@@ -1,0 +1,7 @@
+<span class="avatar {{ avatar_size | default('') }}" aria-hidden="true">
+  {% if user.avatar_data %}
+    <img src="{{ url_for('pages.profile_photo') }}" alt="" width="38" height="38">
+  {% else %}
+    <span data-avatar-initial>{{ user.full_name[:1] | upper }}</span>
+  {% endif %}
+</span>

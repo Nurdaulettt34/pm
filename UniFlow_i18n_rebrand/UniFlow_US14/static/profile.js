@@ -86,9 +86,10 @@
       : t('Changes saved. Complete your profile so forms come pre-filled.'), u.profile_complete ? 'ok' : 'warn');
     $('p-name').textContent = u.full_name;
     var initial = u.full_name.charAt(0).toUpperCase();
-    $('p-avatar').textContent = initial;
+    document.querySelectorAll('[data-avatar-initial]').forEach(function (avatar) {
+      avatar.textContent = initial;
+    });
     document.querySelectorAll('.topbar .who-name').forEach(function (n) { n.textContent = u.full_name; });
-    document.querySelectorAll('.topbar .avatar').forEach(function (n) { n.textContent = initial; });
     meter();
   });
 

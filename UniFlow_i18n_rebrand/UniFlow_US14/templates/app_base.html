@@ -75,13 +75,19 @@
           {{ icon('bell', 20) }}<span class="dot" data-notif-badge hidden></span>
         </a>
         <a class="who" href="{{ url_for('pages.profile') }}">
-          <span class="avatar">{{ user.full_name[:1] | upper }}</span>
+          {% include "_avatar.html" %}
           <span class="who-text"><span class="who-name">{{ user.full_name }}</span><small>{{ role_label(user) }}{% if role == 'staff' and user.department %} · {{ tr(user.department.name) }}{% endif %}</small></span>
         </a>
       </div>
     </header>
 
     <main class="main" id="main">
+      {% if session.pop("welcome_back", false) %}
+      <p class="msg show info" role="status">{{ _("Welcome back, %(name)s!", name=user.full_name) }}</p>
+      {% endif %}
+      {% if request.endpoint == 'pages.profile' %}
+        {% include "_profile_photo.html" %}
+      {% endif %}
       {% block main %}{% endblock %}
     </main>
   </div>

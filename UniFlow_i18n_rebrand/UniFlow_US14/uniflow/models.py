@@ -68,6 +68,7 @@ class User(db.Model):
     email_verified_at = db.Column(db.DateTime(timezone=True))
     # NULL until the user finishes (or skips) the welcome tour.
     onboarded_at = db.Column(db.DateTime(timezone=True))
+    avatar_data = deferred(db.Column(db.LargeBinary))
 
     # Student profile: entered once, used to autofill form templates (US6) and
     # to check the name on uploaded documents (document checklist).

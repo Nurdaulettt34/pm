@@ -2,11 +2,6 @@
 // again — these checks only give faster feedback.
 var EMAIL_RE = /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$/;
 
-function isUniversityEmail(email, domain) {
-  var host = (email.split('@').pop() || '').toLowerCase();
-  return host === domain || host.slice(-(domain.length + 1)) === '.' + domain;
-}
-
 function makeMsg(el) {
   return function (text, kind) {
     el.textContent = text;
@@ -32,7 +27,6 @@ function initAuthForm(formId, endpoint, opts) {
   opts = opts || {};
   var form = document.getElementById(formId);
   var showMsg = makeMsg(document.getElementById('msg'));
-  var domain = form.dataset.studentDomain || 'uniflow.edu';
 
   function val(id) {
     var el = document.getElementById(id);
@@ -42,26 +36,6 @@ function initAuthForm(formId, endpoint, opts) {
   function currentRole() {
     var r = form.querySelector('input[name="role"]:checked');
     return r ? r.value : '';
-  }
-
-  // Registration: the email label and hint depend on the chosen role.
-  if (opts.register) {
-    var label = document.getElementById('email-label');
-    var hint = document.getElementById('email-hint');
-    var emailInput = document.getElementById('email');
-    var syncRole = function () {
-      if (currentRole() === 'student') {
-        label.textContent = t('University email');
-        hint.textContent = t('Students sign up with their university email (…@%(student_domain)s).', { student_domain: domain });
-        emailInput.placeholder = 'name@stu.' + domain;
-      } else {
-        label.textContent = t('Email');
-        hint.textContent = t('Applicants can use any personal email.');
-        emailInput.placeholder = 'you@example.com';
-      }
-    };
-    form.querySelectorAll('input[name="role"]').forEach(function (r) { r.addEventListener('change', syncRole); });
-    syncRole();
   }
 
   form.addEventListener('submit', async function (e) {
@@ -79,10 +53,6 @@ function initAuthForm(formId, endpoint, opts) {
       if (!payload.role) empty.push(t('role'));
       if (empty.length) { showMsg(t('Required fields cannot be empty: %(fields)s.', { fields: empty.join(', ') }), 'err'); return; }
       if (!EMAIL_RE.test(payload.email)) { showMsg(t('Please enter a valid email address.'), 'err'); return; }
-      if (payload.role === 'student' && !isUniversityEmail(payload.email, domain)) {
-        showMsg(t('Students must register with their university email (ending in @%(domain)s, for example name@stu.%(domain)s). Applicants can use any email.', { domain: domain }), 'err');
-        return;
-      }
       if (payload.password.length < 8) { showMsg(t('Password must be at least %(num)s characters long.', { num: 8 }), 'err'); return; }
       if (payload.password !== val('confirm')) { showMsg(t('Passwords do not match.'), 'err'); return; }
     }

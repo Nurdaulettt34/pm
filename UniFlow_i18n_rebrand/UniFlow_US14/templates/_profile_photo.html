@@ -1,0 +1,17 @@
+<section class="panel profile-photo">
+  <h3>{{ _("Profile photo") }}</h3>
+  {% set feedback = session.pop("avatar_feedback", "") %}
+  {% if feedback == "invalid" %}
+  <p class="msg show err" role="alert">{{ _("Choose a JPG, PNG or WebP image up to 5 MB.") }}</p>
+  {% elif feedback == "saved" %}
+  <p class="msg show ok" role="status">{{ _("Profile photo updated.") }}</p>
+  {% endif %}
+  <form class="row" method="post" enctype="multipart/form-data" action="{{ url_for('pages.update_profile_photo') }}">
+    <input type="hidden" name="token" value="{{ session.avatar_token }}">
+    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-label="{{ _('Profile photo') }}">
+    <button class="btn sec sm" type="submit">{{ _("Save photo") }}</button>
+    {% if user.avatar_data %}
+    <button class="btn ghost sm" type="submit" name="action" value="remove">{{ _("Remove photo") }}</button>
+    {% endif %}
+  </form>
+</section>

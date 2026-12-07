@@ -1,4 +1,4 @@
-"""US1 additions: university email rule for students and email confirmation with a code."""
+"""US1 additions: personal email registration and email confirmation with a code."""
 from datetime import timedelta
 
 import pytest
@@ -33,7 +33,7 @@ def age_code(app, email, **delta):
         db.session.commit()
 
 
-# --- Students: only the university email -------------------------------------
+# --- Students and applicants may use any valid email -------------------------
 
 @pytest.mark.parametrize("email", ["220103001@stu.uniflow.edu", "a.sadykova@uniflow.edu", "Name@STU.UNIFLOW.EDU"])
 def test_us1_student_with_university_email_accepted(client, app, email):
@@ -45,17 +45,27 @@ def test_us1_student_with_university_email_accepted(client, app, email):
 @pytest.mark.parametrize("email", [
     "student@gmail.com",
     "student@mail.ru",
-    "student@notuniflow.edu",        # look-alike domain
-    "student@uniflow.edu.evil.com",  # suffix trick
+    "student@outlook.com",
+    "Student@GMAIL.COM",
+    "student@notuniflow.edu",
+    "student@uniflow.edu.evil.com",
     "student@uniflow.ed",
     "student@uniflow.com",
 ])
-def test_us1_student_with_external_email_rejected(client, app, email):
+def test_us1_student_with_external_email_requires_verification(client, app, email):
     resp = raw_register(client, {**STUDENT, "email": email})
-    assert resp.status_code == 400
-    assert "their university email" in resp.get_json()["error"]
-    assert count(app, User) == 0
-    assert app.extensions["mail_outbox"] == []  # nothing is sent for rejected data
+    assert resp.status_code == 201
+    assert resp.get_json()["verification_required"] is True
+    assert count(app, User) == 1
+    email = email.lower()
+    assert app.extensions["mail_outbox"][0]["to"] == email
+    assert client.get("/api/me").status_code == 401
+    assert client.post("/api/login", json={"email": email, "password": STUDENT["password"]}).status_code == 403
+    assert verify(client, email, last_code(app, email)).status_code == 200
+    client.post("/api/logout")
+    assert client.post("/api/login", json={"email": email, "password": STUDENT["password"]}).status_code == 200
+    me = client.get("/api/me").get_json()["user"]
+    assert me["email"] == email and me["role"] == "student" and me["email_verified"] is True
 
 
 @pytest.mark.parametrize("email", ["dana.future@gmail.com", "dana@mail.ru", "dana@stu.uniflow.edu"])

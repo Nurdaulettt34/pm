@@ -7,6 +7,7 @@
     <div class="tour-head">
       <div class="eyebrow">{{ _("Getting started") }}</div>
       <button type="button" class="linkbtn" id="tour-skip">{{ _("Skip tour") }}</button>
+      <p id="tour-error" class="msg show err" role="alert" hidden>{{ _("Could not save tour progress. Try again.") }}</p>
     </div>
 
     <section class="tour-step on" data-step="0">
@@ -84,13 +85,26 @@
   }
 
   async function finish() {
+    if (next.disabled) return;
+    var skip = document.getElementById('tour-skip');
     next.disabled = true;
-    try { await fetch('/api/onboarding/complete', { method: 'POST' }); } catch (e) {}
-    window.location.href = '/dashboard';
+    skip.disabled = true;
+    var failure = document.getElementById('tour-error');
+    failure.hidden = true;
+    try {
+      var response = await fetch('/api/onboarding/complete', { method: 'POST' });
+      if (response.status === 401) { window.location.href = '/login'; return; }
+      if (!response.ok) throw new Error();
+      window.location.href = '/dashboard';
+    } catch (error) {
+      failure.hidden = false;
+      next.disabled = false;
+      skip.disabled = false;
+    }
   }
 
   back.onclick = function () { show(i - 1); };
-  next.onclick = function () { if (i === last) finish(); else show(i + 1); };
+  next.onclick = function () { if (i === last) return finish(); show(i + 1); };
   document.getElementById('tour-skip').onclick = finish;
   document.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowRight') next.click();

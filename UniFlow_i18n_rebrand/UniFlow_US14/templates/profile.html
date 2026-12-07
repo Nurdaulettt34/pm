@@ -27,7 +27,7 @@
         <header><h3>{{ _("Personal information") }}</h3><p>{{ _("Use your name exactly as it appears in your ID.") }}</p></header>
         <div>
           <div class="photo-row">
-            <span class="avatar xl" id="p-avatar" aria-hidden="true">{{ user.full_name[:1] | upper }}</span>
+            {% with avatar_size='xl' %}{% include "_avatar.html" %}{% endwith %}
             <p>{{ _("Your initial is used as your profile picture across UniFlow.") }}</p>
           </div>
           <div class="form-2">
@@ -111,4 +111,4 @@
   </aside>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='profile.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='profile.js', v='profile-2') }}"></script>{% endblock %}
